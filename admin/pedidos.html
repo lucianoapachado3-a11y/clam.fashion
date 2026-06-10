@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pedidos · Clam Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Mozilla+Text:wght@200..700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/base.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/components.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/admin.css?v=20260617">
+</head>
+<body>
+  <header class="nav admin-nav">
+    <div class="container nav__inner">
+      <a class="nav__brand" href="dashboard.html">CLAM <small>Admin</small></a>
+      <nav class="admin-navlinks">
+        <a class="nav__link" href="dashboard.html">Inicio</a>
+        <a class="nav__link" href="productos.html">Productos</a>
+        <a class="nav__link" href="pedidos.html" aria-current="page">Pedidos</a>
+        <a class="nav__link" href="instagram.html">Instagram</a>
+        <a class="nav__link" href="lookbook.html">Clientes</a>
+        <a class="nav__link" href="contenido.html">Contenido</a>
+        <a class="nav__link" href="../index.html" target="_blank">Ver tienda ↗</a>
+        <button class="btn btn--sm btn--outline" id="admin-logout" style="color:#fff;box-shadow:inset 0 0 0 2px #fff">Salir</button>
+      </nav>
+    </div>
+  </header>
+  <main class="admin-main">
+    <div class="container">
+      <div id="admin-orders"></div>
+    </div>
+  </main>
+  <script type="module" src="../js/admin.js?v=20260618"></script>
+  <script type="module" src="../js/animations.js?v=20260609"></script>
+</body>
+</html>

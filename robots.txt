@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /carrito.html
+Disallow: /checkout.html
+Disallow: /cuenta.html
+Disallow: /gracias.html
+
+Sitemap: https://clamfashion.netlify.app/sitemap.xml

@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Entorno / secretos
+.env
+.env.*
+!.env.example
+js/config.js
+
+# Netlify
+.netlify/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+claude-design/handoff/

@@ -1,0 +1,98 @@
+/* ============================================================
+   CLAM FASHION — base.css
+   Reset + tipografía + helpers de layout. Importar después de tokens.css.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--color-bg); }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  color: var(--color-text);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* ---- Fondo de marca: aurora pastel + grano sutil (combinación sugerida) ----
+   Atmósfera detrás del contenido para que el espacio nunca quede "vacío".
+   Ambas capas son fijas, decorativas y no interfieren con el contenido. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(46vw 46vw at 8% 2%,   color-mix(in srgb, var(--violeta-200) 62%, transparent), transparent 70%),
+    radial-gradient(40vw 40vw at 95% 12%, color-mix(in srgb, var(--fucsia-200) 55%, transparent), transparent 70%),
+    radial-gradient(50vw 50vw at 80% 96%, color-mix(in srgb, var(--azul-200) 48%, transparent), transparent 72%),
+    radial-gradient(44vw 44vw at 14% 90%, color-mix(in srgb, var(--violeta-100) 66%, transparent), transparent 72%),
+    radial-gradient(36vw 36vw at 50% 50%, color-mix(in srgb, var(--fucsia-100) 40%, transparent), transparent 70%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: .045; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img, picture, video { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; }
+ul, ol { list-style: none; }
+input, textarea, select { font: inherit; color: inherit; }
+
+/* ---- Tipografía ---- */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--tinta);
+  font-weight: var(--fw-black);
+}
+h1, .h1 { font-size: var(--fs-h1); }
+h2, .h2 { font-size: var(--fs-h2); }
+h3, .h3 { font-size: var(--fs-h3); }
+p { max-width: 65ch; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-accent);
+  font-weight: var(--fw-bold);
+}
+.script { font-family: var(--font-script); font-weight: 700; color: var(--color-accent); }
+.text-gradient {
+  background: var(--clam-gradient-text);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---- Layout helpers ---- */
+.container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.container--narrow { max-width: var(--container-narrow); }
+.section { padding-block: var(--space-9); }
+.section--soft { background: var(--superficie-2); }
+.section--gradient { background: var(--clam-gradient); color: #fff; }
+.section--gradient h2, .section--gradient h3 { color: #fff; }
+
+.section-head { text-align: center; max-width: 56ch; margin-inline: auto; margin-bottom: var(--space-7); }
+.section-head p { margin-inline: auto; color: var(--color-text-muted); margin-top: var(--space-2); }
+
+.grid { display: grid; gap: var(--space-5); }
+.flex { display: flex; }
+.center { display: flex; align-items: center; justify-content: center; }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ---- Reveal on scroll ----
+   El contenido es VISIBLE por defecto (progressive enhancement).
+   js/animations.js lo oculta y lo anima con anime.js v4. Si ese
+   módulo falla o el usuario prefiere menos movimiento, todo se ve. */
+.reveal { will-change: opacity, transform; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1 !important; transform: none !important; } }

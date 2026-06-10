@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin · Clam Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Mozilla+Text:wght@200..700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/base.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/components.css?v=20260612">
+  <link rel="stylesheet" href="../assets/css/admin.css?v=20260617">
+</head>
+<body>
+  <main class="container">
+    <div class="admin-login">
+      <h1 style="text-align:center;margin-bottom:var(--space-2)">CLAM <span class="script">Admin</span></h1>
+      <p style="text-align:center;color:var(--color-text-muted);margin-bottom:var(--space-5)">Panel de administración</p>
+      <form class="stack" id="admin-login-form" novalidate>
+        <div class="field"><label class="label" for="al-email">Email</label><input class="input" id="al-email" type="email" required></div>
+        <div class="field"><label class="label" for="al-pass">Contraseña</label><input class="input" id="al-pass" type="password" required></div>
+        <button class="btn btn--primary btn--block" type="submit">Ingresar</button>
+        <p class="help-error" id="admin-login-msg" style="display:none"></p>
+      </form>
+      <p style="text-align:center;margin-top:var(--space-5)"><a href="../index.html" style="color:var(--color-primary)">← Volver a la tienda</a></p>
+    </div>
+  </main>
+  <script type="module" src="../js/admin.js?v=20260611"></script>
+</body>
+</html>

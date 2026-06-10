@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clam Fashion — Maqueta para Claude Design</title>
+<!--
+  MAQUETA AUTOCONTENIDA (un solo archivo) de la home de Clam Fashion.
+  Datos de ejemplo + imágenes = placeholders inline. SIN Supabase, SIN módulos.
+  Renderiza en cualquier navegador / Claude Design / artifact.
+  El CSS replica los tokens y componentes reales del sitio.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Mozilla+Text:wght@200..700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS (de assets/css/tokens.css) ===== */
+:root{
+  --clam-fucsia:#E0218A; --clam-violeta:#8B2FC9; --clam-azul:#2563EB;
+  --fucsia-100:#FBD9EC; --fucsia-200:#F7B8DC; --fucsia-500:#E0218A; --fucsia-600:#C21571; --fucsia-700:#9D1361;
+  --violeta-50:#F7F0FC; --violeta-100:#ECDAF7; --violeta-200:#D9B8F0; --violeta-300:#C089E4; --violeta-500:#8B2FC9; --violeta-600:#74239F; --violeta-700:#5A1A86;
+  --azul-100:#D8E4FD; --azul-200:#A9C7FB; --azul-500:#2563EB;
+  --tinta:#1A1430; --tinta-soft:#3A3155; --gris-ui:#6B6480; --gris-line:#E4DCEC;
+  --fondo:#FBF7FD; --superficie:#FFFFFF; --superficie-2:#F4ECFA;
+  --color-primary:var(--violeta-500); --color-accent:var(--fucsia-500); --color-accent-hover:var(--fucsia-600);
+  --color-text:var(--tinta); --color-text-muted:var(--gris-ui); --color-success:#16A34A; --color-warning:#D97706;
+  --clam-gradient:linear-gradient(135deg,#E0218A 0%,#8B2FC9 50%,#2563EB 100%);
+  --clam-gradient-soft:linear-gradient(135deg,#F7B8DC 0%,#D9B8F0 50%,#A9C7FB 100%);
+  --clam-gradient-text:linear-gradient(100deg,#E0218A 0%,#8B2FC9 55%,#2563EB 100%);
+  --font-display:"Unbounded","Arial Black",sans-serif; --font-body:"Mozilla Text",system-ui,sans-serif; --font-script:"Caveat",cursive;
+  --fs-display:clamp(2.75rem,6vw,5rem); --fs-h1:clamp(2rem,4vw,3.25rem); --fs-h2:clamp(1.6rem,3vw,2.25rem); --fs-h3:clamp(1.25rem,2vw,1.5rem);
+  --fs-lg:1.125rem; --fs-base:1rem; --fs-sm:.875rem; --fs-xs:.75rem;
+  --lh-tight:1.05; --lh-normal:1.6; --fw-medium:500; --fw-semibold:600; --fw-bold:700; --fw-black:800;
+  --tracking-tight:-0.02em; --tracking-wide:.08em;
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-5:1.5rem; --space-6:2rem; --space-7:3rem; --space-8:4rem; --space-9:6rem;
+  --radius-sm:6px; --radius-md:12px; --radius-lg:16px; --radius-xl:20px; --radius-pill:999px;
+  --shadow-sm:0 1px 2px rgba(26,20,48,.05); --shadow-md:0 6px 18px rgba(26,20,48,.07); --shadow-lg:0 14px 40px rgba(26,20,48,.10);
+  --shadow-color:0 8px 20px rgba(224,33,138,.20); --shadow-focus:0 0 0 3px var(--violeta-200); --ring:inset 0 0 0 1px rgba(26,20,48,.06);
+  --border-base:1px solid var(--gris-line); --container:1200px; --gutter:clamp(1rem,4vw,2.5rem);
+  --ease-out:cubic-bezier(.22,1,.36,1); --dur-base:.3s;
+}
+/* ===== BASE (de assets/css/base.css) ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--fondo)}
+body{font-family:var(--font-body);font-size:var(--fs-base);line-height:var(--lh-normal);color:var(--color-text);background:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* Fondo de marca: aurora pastel + grano sutil */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(42vw 42vw at 10% 4%,color-mix(in srgb,var(--violeta-200) 55%,transparent),transparent 70%),
+    radial-gradient(38vw 38vw at 92% 16%,color-mix(in srgb,var(--fucsia-200) 48%,transparent),transparent 70%),
+    radial-gradient(46vw 46vw at 78% 94%,color-mix(in srgb,var(--azul-200) 42%,transparent),transparent 72%),
+    radial-gradient(40vw 40vw at 18% 88%,color-mix(in srgb,var(--violeta-100) 60%,transparent),transparent 72%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.04;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:var(--lh-tight);letter-spacing:var(--tracking-tight);color:var(--tinta);font-weight:var(--fw-black)}
+h1{font-size:var(--fs-h1)}h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}
+p{max-width:65ch}
+.eyebrow{font-family:var(--font-body);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-accent);font-weight:var(--fw-bold)}
+.script{font-family:var(--font-script);font-weight:700;color:var(--color-accent)}
+.text-gradient{background:var(--clam-gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.container{max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
+.section{padding-block:var(--space-9)}
+.section--soft{background:var(--superficie-2)}
+.section--gradient{background:var(--clam-gradient);color:#fff}
+.section--gradient h2{color:#fff}
+.section-head{max-width:56ch;margin-bottom:var(--space-7)}
+.section-head p{color:var(--color-text-muted);margin-top:var(--space-2)}
+.grid{display:grid;gap:var(--space-5)}
+.center{display:flex;align-items:center;justify-content:center}
+/* ===== COMPONENTES (de assets/css/components.css) ===== */
+.btn{font-family:var(--font-body);font-weight:var(--fw-bold);font-size:var(--fs-base);padding:.85em 1.6em;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;gap:.5em;transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base),background var(--dur-base),background-position var(--dur-base)}
+.btn:active{transform:scale(.97)}
+.btn--primary{background:var(--color-accent);color:#fff;box-shadow:var(--shadow-color)}
+.btn--primary:hover{background:var(--color-accent-hover);transform:translateY(-2px)}
+.btn--gradient{background:var(--clam-gradient);color:#fff;background-size:160% 160%}
+.btn--gradient:hover{background-position:100% 0;transform:translateY(-2px)}
+.btn--outline{background:transparent;color:var(--color-primary);box-shadow:inset 0 0 0 2px var(--color-primary)}
+.btn--outline:hover{background:var(--violeta-50)}
+.btn--lg{padding:1em 2em;font-size:var(--fs-lg)}
+/* Anuncio */
+.announce{background:var(--clam-gradient);color:#fff;text-align:center;font-size:var(--fs-sm);font-weight:var(--fw-medium);padding:.6em 2.6em;position:relative}
+.announce__close{position:absolute;right:.5em;top:50%;transform:translateY(-50%);color:#fff;font-size:1.2rem;line-height:1;opacity:.85;padding:.2em .45em}
+.announce[hidden]{display:none}
+/* Nav */
+.nav{position:sticky;top:0;z-index:200;background:color-mix(in srgb,var(--fondo) 86%,transparent);backdrop-filter:blur(12px);border-bottom:var(--border-base)}
+.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-5);height:72px}
+.nav__brand{font-family:var(--font-display);font-weight:var(--fw-black);font-size:1.4rem;letter-spacing:var(--tracking-tight)}
+.nav__brand .script{font-size:1.1rem}
+.nav__links{display:flex;gap:var(--space-5);align-items:center}
+.nav__link{font-weight:var(--fw-medium);position:relative;padding-block:.4em}
+.nav__link::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--clam-gradient);transition:width var(--dur-base) var(--ease-out)}
+.nav__link:hover::after,.nav__link[aria-current="page"]::after{width:100%}
+.nav__actions{display:flex;align-items:center;gap:var(--space-4)}
+.nav__search{display:flex;align-items:center;gap:.3em;background:var(--superficie);border:1px solid var(--gris-line);border-radius:var(--radius-pill);padding:.25em .25em .25em .9em}
+.nav__search:focus-within{border-color:var(--color-primary);box-shadow:var(--shadow-focus)}
+.nav__search input{border:none;background:transparent;outline:none;width:9rem;font-size:var(--fs-sm)}
+.nav__search button{width:2em;height:2em;border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;color:var(--color-primary)}
+.cart-link{position:relative;display:inline-flex;color:var(--tinta)}
+.cart-bubble{position:absolute;top:-8px;right:-10px;background:var(--color-accent);color:#fff;border-radius:var(--radius-pill);font-size:.7rem;font-weight:var(--fw-bold);min-width:1.3em;height:1.3em;display:flex;align-items:center;justify-content:center;padding:0 .3em}
+@media(max-width:860px){.nav__links,.nav__search{display:none}}
+/* Hero */
+.hero{position:relative;overflow:hidden;padding-block:var(--space-9)}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:60vmax;height:60vmax;background:var(--clam-gradient-soft);filter:blur(80px);opacity:.55;border-radius:42% 58% 60% 40%/45% 45% 55% 55%;z-index:0;pointer-events:none}
+.hero__inner{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-7);align-items:center}
+.hero__title{font-size:var(--fs-display)}
+.hero__sub{font-size:var(--fs-lg);color:var(--tinta-soft);margin-block:var(--space-4) var(--space-6)}
+.hero__cta{display:flex;gap:var(--space-4);flex-wrap:wrap}
+.hero__media{border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg),var(--ring);aspect-ratio:4/5}
+.trust-bar{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-6);color:var(--tinta-soft);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
+@media(max-width:860px){.hero__inner{grid-template-columns:1fr}.hero__media{order:-1}}
+/* Cat-cards */
+.cat-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cat-card{position:relative;border-radius:var(--radius-lg);padding:var(--space-6) var(--space-5);background:var(--superficie);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base),border-color var(--dur-base);border:1px solid var(--gris-line)}
+.cat-card::after{content:"";position:absolute;inset:0;background:var(--clam-gradient-soft);opacity:0;transition:opacity var(--dur-base)}
+.cat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--violeta-200)}
+.cat-card:hover::after{opacity:.35}
+.cat-card__name{position:relative;z-index:1;font-family:var(--font-display);font-weight:var(--fw-bold);font-size:clamp(1rem,2vw,1.3rem)}
+.cat-card__link{position:relative;z-index:1;font-weight:var(--fw-bold);color:var(--color-primary);font-size:var(--fs-sm);margin-top:var(--space-1)}
+/* Product card */
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.product-card{background:var(--superficie);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--gris-line);position:relative;transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base);display:block}
+.product-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.product-card__body{padding:var(--space-4)}
+.product-card__cat{font-size:var(--fs-xs);color:var(--gris-ui);text-transform:uppercase;letter-spacing:var(--tracking-wide)}
+.product-card__name{font-weight:var(--fw-semibold);font-size:var(--fs-base);color:var(--tinta)}
+.product-card__price{font-family:var(--font-display);font-weight:var(--fw-bold);color:var(--color-primary);font-size:var(--fs-lg);margin-top:var(--space-1)}
+.product-card__cuotas{font-size:var(--fs-xs);color:var(--color-success);font-weight:var(--fw-semibold);margin-top:2px}
+.product-card__badges{position:absolute;top:var(--space-3);left:var(--space-3);display:flex;gap:var(--space-2);z-index:1}
+.badge{font-family:var(--font-body);font-weight:var(--fw-bold);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:var(--tracking-wide);padding:.35em .7em;border-radius:var(--radius-pill);color:#fff}
+.badge--new{background:var(--azul-500)}
+.badge--last{background:var(--color-warning)}
+/* Placeholder de foto (en el sitio real son fotos 4:5) */
+.ph{aspect-ratio:4/5;width:100%;display:flex;align-items:flex-end;justify-content:flex-start;padding:var(--space-3);font-family:var(--font-script);font-size:1.3rem;color:#fff;text-shadow:0 1px 6px rgba(26,20,48,.35)}
+.ph--hero{height:100%}
+/* Local */
+.local-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-7);align-items:center}
+.local-media{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.local-media .ph{aspect-ratio:3/4;border-radius:var(--radius-lg);box-shadow:var(--shadow-md),var(--ring)}
+.local-media .ph:first-child{grid-row:span 2;aspect-ratio:3/5}
+@media(max-width:860px){.local-grid{grid-template-columns:1fr}}
+/* Footer */
+.footer{background:var(--tinta);color:#EEE7F5;padding-block:var(--space-8) var(--space-5);margin-top:var(--space-9)}
+.footer a{color:#C9BEDC}
+.footer a:hover{color:#fff}
+.footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--space-6)}
+.footer__brand{font-family:var(--font-display);font-weight:var(--fw-black);font-size:1.4rem;color:#fff}
+.footer h4{font-family:var(--font-body);color:#fff;font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:var(--tracking-wide);margin-bottom:var(--space-3)}
+.footer__cols a,.footer__cols p{display:block;margin-bottom:var(--space-2);font-size:var(--fs-sm)}
+.footer__bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:var(--space-6);padding-top:var(--space-5);font-size:var(--fs-sm);color:#A99CBF;display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-3)}
+@media(max-width:860px){.footer__grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="announce" id="announce">
+  🚚 Envío gratis desde $80.000 · 💳 Hasta 3 cuotas sin interés
+  <button class="announce__close" id="announce-close" aria-label="Cerrar aviso">×</button>
+</div>
+
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="nav__brand" href="#">CLAM <span class="script">Fashion</span></a>
+    <nav class="nav__links" aria-label="Principal">
+      <a class="nav__link" href="#" aria-current="page">Inicio</a>
+      <a class="nav__link" href="#">Tienda</a>
+      <a class="nav__link" href="#">Nosotros</a>
+      <a class="nav__link" href="#">Contacto</a>
+    </nav>
+    <div class="nav__actions">
+      <form class="nav__search" role="search" onsubmit="return false">
+        <input type="search" placeholder="Buscar prendas…" aria-label="Buscar productos">
+        <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+      </form>
+      <a class="nav__link" href="#">Ingresar</a>
+      <a class="cart-link" href="#" aria-label="Carrito">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="cart-bubble">2</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div>
+        <span class="eyebrow">Indumentaria · Marcos Paz</span>
+        <h1 class="hero__title">Prendas con onda <span class="text-gradient">al mejor precio</span></h1>
+        <p class="hero__sub">Onda y calidad para toda la familia. Desde Marcos Paz para vos, con envíos a todo el país.</p>
+        <div class="hero__cta">
+          <a class="btn btn--gradient btn--lg" href="#">Ver la colección</a>
+          <a class="btn btn--outline btn--lg" href="#">Comprar por WhatsApp</a>
+        </div>
+        <div class="trust-bar">
+          <span>🛍️ Local en Marcos Paz</span>
+          <span>🚚 Envíos a todo el país</span>
+          <span>💳 Pagá con Mercado Pago</span>
+        </div>
+      </div>
+      <div class="hero__media">
+        <div class="ph ph--hero" style="background:linear-gradient(135deg,var(--fucsia-300,#F088C3),var(--violeta-500),var(--azul-500))">Vidriera del local</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORÍAS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Encontrá lo tuyo</h2><p>Entrá, mirá y elegí lo que te gusta. Hay para toda la familia.</p></div>
+      <div class="grid cat-grid">
+        <a class="cat-card" href="#"><span class="cat-card__name">Mujer</span><span class="cat-card__link">Ver todo →</span></a>
+        <a class="cat-card" href="#"><span class="cat-card__name">Hombre</span><span class="cat-card__link">Ver todo →</span></a>
+        <a class="cat-card" href="#"><span class="cat-card__name">Unisex</span><span class="cat-card__link">Ver todo →</span></a>
+        <a class="cat-card" href="#"><span class="cat-card__name">Calzado</span><span class="cat-card__link">Ver todo →</span></a>
+        <a class="cat-card" href="#"><span class="cat-card__name">Accesorios</span><span class="cat-card__link">Ver todo →</span></a>
+        <a class="cat-card" href="#"><span class="cat-card__name">Hogar</span><span class="cat-card__link">Ver todo →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTACADOS -->
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <span class="script" style="font-size:1.6rem">Recién llegado</span>
+        <h2>Lo último que entró al local 🔥</h2>
+        <p>Si te gusta, no lo pienses: vuela.</p>
+      </div>
+      <div class="grid product-grid">
+
+        <a class="product-card" href="#">
+          <div class="product-card__badges"><span class="badge badge--new">Nuevo</span></div>
+          <div class="ph" style="background:linear-gradient(135deg,#F7B8DC,#8B2FC9)">Buzo oversize</div>
+          <div class="product-card__body"><span class="product-card__cat">Unisex</span><div class="product-card__name">Buzo oversize de frisa</div><div class="product-card__price">$32.900</div><div class="product-card__cuotas">3 cuotas sin interés de $10.967</div></div>
+        </a>
+
+        <a class="product-card" href="#">
+          <div class="ph" style="background:linear-gradient(135deg,#A9C7FB,#2563EB)">Jean mom</div>
+          <div class="product-card__body"><span class="product-card__cat">Mujer</span><div class="product-card__name">Jean mom tiro alto</div><div class="product-card__price">$41.500</div><div class="product-card__cuotas">3 cuotas sin interés de $13.833</div></div>
+        </a>
+
+        <a class="product-card" href="#">
+          <div class="product-card__badges"><span class="badge badge--last">Última unidad</span></div>
+          <div class="ph" style="background:linear-gradient(135deg,#D9B8F0,#E0218A)">Remera básica</div>
+          <div class="product-card__body"><span class="product-card__cat">Unisex</span><div class="product-card__name">Remera básica de algodón</div><div class="product-card__price">$14.900</div><div class="product-card__cuotas">3 cuotas sin interés de $4.967</div></div>
+        </a>
+
+        <a class="product-card" href="#">
+          <div class="product-card__badges"><span class="badge badge--new">Nuevo</span></div>
+          <div class="ph" style="background:linear-gradient(135deg,#F088C3,#74239F)">Campera puffer</div>
+          <div class="product-card__body"><span class="product-card__cat">Hombre</span><div class="product-card__name">Campera puffer</div><div class="product-card__price">$58.000</div><div class="product-card__cuotas">3 cuotas sin interés de $19.333</div></div>
+        </a>
+
+        <a class="product-card" href="#">
+          <div class="ph" style="background:linear-gradient(135deg,#A9C7FB,#8B2FC9)">Zapatillas</div>
+          <div class="product-card__body"><span class="product-card__cat">Calzado</span><div class="product-card__name">Zapatillas urbanas</div><div class="product-card__price">$62.000</div><div class="product-card__cuotas">3 cuotas sin interés de $20.667</div></div>
+        </a>
+
+        <a class="product-card" href="#">
+          <div class="ph" style="background:linear-gradient(135deg,#F7B8DC,#2563EB)">Vestido midi</div>
+          <div class="product-card__body"><span class="product-card__cat">Mujer</span><div class="product-card__name">Vestido midi floreado</div><div class="product-card__price">$37.900</div><div class="product-card__cuotas">3 cuotas sin interés de $12.633</div></div>
+        </a>
+
+      </div>
+      <div class="center" style="margin-top:var(--space-6)"><a class="btn btn--primary" href="#">Ver toda la colección</a></div>
+    </div>
+  </section>
+
+  <!-- NOSOTROS / LOCAL -->
+  <section class="section">
+    <div class="container">
+      <div class="local-grid">
+        <div class="local-media">
+          <div class="ph" style="background:linear-gradient(135deg,#E0218A,#8B2FC9)">Fachada</div>
+          <div class="ph" style="background:linear-gradient(135deg,#8B2FC9,#2563EB)">Interior</div>
+          <div class="ph" style="background:linear-gradient(135deg,#F088C3,#A45BD9)">Mostrador</div>
+        </div>
+        <div>
+          <span class="eyebrow">Nuestro local</span>
+          <h2>De Marcos Paz, con onda y buen precio</h2>
+          <p style="margin-block:var(--space-4)">Un local de barrio con las paredes rosas, un atrapasueños colgado, mate siempre listo y la puerta abierta. Vení, probate todo y, si te gusta, llevátelo puesto.</p>
+          <p style="margin-bottom:var(--space-5)"><strong>📍 Suipacha 1927, Marcos Paz, Buenos Aires</strong></p>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#">Cómo llegar</a>
+            <a class="btn btn--outline" href="#">Seguinos en Instagram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section class="section section--gradient">
+    <div class="container center" style="flex-direction:column;text-align:center;gap:var(--space-5)">
+      <h2 style="font-size:var(--fs-h1)">¿Lo viste? Es tuyo.</h2>
+      <p style="color:#fff;opacity:.92;max-width:50ch">Elegí tu prenda, pagá con Mercado Pago y recibila en casa. O pasá a buscarla por el local.</p>
+      <div class="hero__cta center">
+        <a class="btn btn--lg" style="background:#fff;color:var(--color-primary)" href="#">Ver la colección</a>
+        <a class="btn btn--lg" style="background:#25D366;color:#06351c" href="#">Escribinos por WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__brand">CLAM Fashion</div>
+        <p style="margin-top:var(--space-3);color:#C9BEDC">Prendas con onda y calidad al mejor precio, para toda la familia.</p>
+      </div>
+      <div class="footer__cols"><h4>Tienda</h4><a href="#">Ver todo</a><a href="#">Mujer</a><a href="#">Hombre</a><a href="#">Calzado</a></div>
+      <div class="footer__cols"><h4>Ayuda</h4><a href="#">Contacto</a><a href="#">Envíos</a><a href="#">Cambios</a></div>
+      <div class="footer__cols"><h4>Seguinos</h4><a href="#">Instagram</a><a href="#">WhatsApp</a><p>📍 Suipacha 1927, Marcos Paz</p></div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Clam Fashion · Marcos Paz, Argentina</span>
+      <span>Comprá seguro con Mercado Pago</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Único JS: cerrar la barra de anuncio (no esencial para el diseño).
+  document.getElementById("announce-close").onclick = function(){ document.getElementById("announce").hidden = true; };
+</script>
+</body>
+</html>
