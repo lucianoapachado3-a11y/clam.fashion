@@ -12,7 +12,7 @@ export const fmtPrice = (n) => ARS.format(n || 0);
 // Medios de pago (sin prometer cuotas sin interés: MP cobra interés).
 function cuotasLabel(price) {
   if (!price) return "";
-  return `Pagás con Mercado Pago`;
+  return `Pagás por transferencia`;
 }
 
 // Código corto y estable para identificar un producto (derivado de su id).

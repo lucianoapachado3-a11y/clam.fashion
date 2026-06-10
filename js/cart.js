@@ -190,7 +190,7 @@ export function initMiniCart() {
       </div>
       ${items.length ? `<div class="drawer__foot">
         <div class="drawer__total"><span>Total</span><b>${fmt(sub)}</b></div>
-        <div class="drawer__sub">Pagás seguro con Mercado Pago</div>
+        <div class="drawer__sub">Coordinás el pago por transferencia</div>
         <a class="btn btn--gradient btn--block btn--lg" href="checkout.html" style="margin-bottom:var(--space-3)">Finalizar compra</a>
         <a class="btn btn--whatsapp btn--block" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">Comprar por WhatsApp</a>
       </div>` : ""}`;

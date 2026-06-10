@@ -1,8 +1,8 @@
 // ============================================================
 // Cliente Supabase (frontend, navegador). Fase 3.
 // Sin build step: importa el SDK por ESM CDN.
-// La ANON KEY es PÚBLICA por diseño (RLS protege los datos);
-// la SERVICE_ROLE NUNCA va acá, solo en Netlify Functions.
+// La ANON KEY es PÚBLICA por diseño (RLS protege los datos).
+// No hay backend: toda la seguridad de datos vive en las RLS de Supabase.
 // ============================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";

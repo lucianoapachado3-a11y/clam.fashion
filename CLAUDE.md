@@ -9,10 +9,10 @@
 
 - **Nombre:** Clam Fashion
 - **Qué es:** Tienda online de **ropa unisex**.
-- **Alcance:** E-commerce **completo + panel admin** (catálogo, carrito, checkout
-  con pago online, gestión de stock y pedidos).
+- **Alcance:** E-commerce **+ panel admin** (catálogo, carrito, checkout por
+  transferencia coordinado por WhatsApp, gestión de stock).
 - **Público:** Argentina. **Idioma:** español rioplatense. **Moneda:** ARS.
-- **Envíos:** nacionales. **Pago:** Mercado Pago.
+- **Envíos:** nacionales. **Pago:** transferencia bancaria (coordinado por WhatsApp).
 
 ### Principios de diseño y código
 - **Mobile-first** siempre. Diseñar el mobile y escalar a desktop.
@@ -27,11 +27,11 @@
 
 | Capa | Tecnología | Nota |
 |------|-----------|------|
-| Hosting | **Netlify** | sitio estático + Netlify Functions (webhooks de pago) |
+| Hosting | **Netlify** | sitio estático (sin build step, sin Functions) |
 | DB / Auth / Storage | **Supabase** | Postgres + Row Level Security + Storage de imágenes |
 | Frontend | **HTML/CSS/JS vanilla** | sin bundler; Supabase JS por CDN (ESM) |
 | Animaciones | **anime.js v4.4.1** | ya instalado en `node_modules/animejs` |
-| Pago | **Mercado Pago** | preference + webhook vía Netlify Function |
+| Pago | **Transferencia** | alias + coordinación por WhatsApp; sin backend ni secretos |
 | Editor / Agente | VS Code + Claude Code | |
 
 ### ⚠️ anime.js v4 — API nueva (no es la de v3)
@@ -75,11 +75,8 @@ proyecto mama/
 │   ├── products.js         # listar/filtrar/leer productos
 │   ├── cart.js             # carrito persistente (localStorage)
 │   ├── auth.js             # login/registro cliente y admin
-│   ├── checkout.js         # crea preferencia MP
+│   ├── checkout.js         # checkout 3 pasos → transferencia + WhatsApp
 │   └── animations.js       # anime.js v4
-├── netlify/functions/
-│   ├── mp-create-preference.js   # crea preferencia de pago (service_role)
-│   └── mp-webhook.js             # confirma pedido + descuenta stock
 ├── docs/
 │   ├── brand-brief.md      # output Fase 0
 │   └── design-system.md    # output Fase 2
@@ -134,10 +131,9 @@ de la fase actual.** Cada fase deja un output que la siguiente consume.
 
 ### Fase 5 — Funcionalidad e-commerce 🛒
 - **Output:** `cart.js` (carrito persistente en localStorage), `auth.js` (registro/login
-  cliente), `checkout.js` + `netlify/functions/mp-create-preference.js` (crea
-  preferencia Mercado Pago) y `mp-webhook.js` (confirma pago, crea pedido, descuenta
-  stock).
-- **Hecho ✅:** flujo de compra **end-to-end en sandbox de Mercado Pago**.
+  cliente) y `checkout.js` (checkout en 3 pasos que termina mostrando el alias para
+  transferir y coordina la entrega por WhatsApp). **Sin pago online ni backend.**
+- **Hecho ✅:** el cliente arma el pedido, ve el alias y coordina por WhatsApp.
 
 ### Fase 6 — Panel Admin 🔐
 - **Output:** login admin (Supabase Auth + rol vía RLS), CRUD de productos con subida
@@ -155,20 +151,19 @@ de la fase actual.** Cada fase deja un output que la siguiente consume.
 - **Hecho ✅:** Lighthouse **> 90** en Performance y SEO.
 
 ### Fase 9 — Deploy 🌐
-- **Output:** `netlify.toml`, variables de entorno en Netlify (Supabase URL/keys,
-  MP access token), conexión del repo.
-- **Hecho ✅:** sitio en producción con Functions y pago funcionando.
+- **Output:** `netlify.toml` (sitio estático) y conexión del repo a Netlify.
+  No requiere variables de entorno (la anon key de Supabase va en el cliente).
+- **Hecho ✅:** sitio en producción cargando catálogo real desde Supabase.
 
 ---
 
 ## 5. Reglas de trabajo
 
 1. **Una fase a la vez.** Cumplir el "Hecho ✅" antes de seguir.
-2. **Verificar siempre** antes de declarar listo: preview local, consulta a Supabase,
-   o sandbox de Mercado Pago. Nunca decir "listo" sin evidencia.
-3. **Secretos:** nunca en el repo. La `anon key` de Supabase puede ir en el cliente;
-   la `service_role` y el token de MP **solo** en variables de entorno de Netlify
-   (usadas dentro de Functions). `.env` va en `.gitignore`.
+2. **Verificar siempre** antes de declarar listo: preview local o consulta a Supabase.
+   Nunca decir "listo" sin evidencia.
+3. **Secretos:** la `anon key` de Supabase es pública (RLS protege los datos) y va en
+   el cliente. No hay backend ni secretos. `.env` igual va en `.gitignore`.
 4. **Antes de tocar UI**, todo agente lee `docs/brand-brief.md` y `docs/design-system.md`.
 5. **Mobile-first, español AR, ARS** en todo.
    - **Sin lenguaje inclusivo** ("todes", "elles", "@", "x"). Español correcto, masculino genérico estándar.
