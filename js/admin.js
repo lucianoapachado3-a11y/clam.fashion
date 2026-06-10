@@ -59,20 +59,19 @@ export async function initAdminDashboard() {
   if (!root) return;
   if (!(await guard())) return;
   root.innerHTML = `<p class="empty-state">Cargando…</p>`;
-  const [{ count: prod }, { count: ord }, { count: pend }] = await Promise.all([
+  const [{ count: prod }, { count: cats }, { count: active }] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }),
-    supabase.from("orders").select("*", { count: "exact", head: true }),
-    supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("categories").select("*", { count: "exact", head: true }),
+    supabase.from("products").select("*", { count: "exact", head: true }).eq("is_active", true),
   ]);
   root.innerHTML = `
     <div class="admin-stats">
       <div class="admin-stat"><span class="admin-stat__n">${prod || 0}</span><span>Productos</span></div>
-      <div class="admin-stat"><span class="admin-stat__n">${ord || 0}</span><span>Pedidos</span></div>
-      <div class="admin-stat"><span class="admin-stat__n">${pend || 0}</span><span>Pendientes</span></div>
+      <div class="admin-stat"><span class="admin-stat__n">${active || 0}</span><span>Activos</span></div>
+      <div class="admin-stat"><span class="admin-stat__n">${cats || 0}</span><span>Categorías</span></div>
     </div>
     <div class="admin-actions">
       <a class="btn btn--primary" href="productos.html">Gestionar productos</a>
-      <a class="btn btn--outline" href="pedidos.html">Ver pedidos</a>
       <a class="btn btn--outline" href="instagram.html">Galería Instagram</a>
       <a class="btn btn--outline" href="lookbook.html">Galería de clientes</a>
       <a class="btn btn--outline" href="contenido.html">Contenido del sitio</a>
