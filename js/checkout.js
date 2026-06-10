@@ -1,15 +1,14 @@
 // ============================================================
 // checkout.js — Checkout en 3 pasos (Datos → Envío → Pago).
-// El pago real lo procesa Mercado Pago: el paso final crea la
-// preferencia vía Netlify Function y redirige. El carrito NO se
-// vacía acá; se vacía en gracias.html sólo si el pago se aprueba.
+// El cobro es por transferencia: el paso final abre una ventana con el
+// alias y se coordina por WhatsApp. No hay pago online ni registro
+// automático de pedidos.
 // ============================================================
 
 import { cart, fmt } from "./cart.js?v=20260616";
 import { supabase } from "./supabase-client.js?v=20260607";
 import { productCode } from "./products.js?v=20260607";
 
-const API = "/.netlify/functions/mp-create-preference";
 const WA = "5491122340964";
 // ⚠️ Reemplazar por los datos reales de la cuenta de la empresa
 const TRANSFER = { alias: "clam.fashion", holder: "Cintia Yamila Guiral", bank: "Mercado Pago" };
@@ -67,7 +66,7 @@ export function initCheckout() {
               : `<a class="btn btn--ghost" href="carrito.html">← Volver al carrito</a>`}
             ${state.step < 3
               ? `<button type="button" class="btn btn--gradient" id="ck-next">Continuar →</button>`
-              : `<button type="button" class="btn btn--gradient btn--lg" id="ck-pay">Pagar con Mercado Pago</button>`}
+              : `<button type="button" class="btn btn--gradient btn--lg" id="ck-pay">Ver datos para transferir</button>`}
           </div>
         </div>
         ${summaryHTML()}
@@ -127,14 +126,13 @@ export function initCheckout() {
       <h2 style="margin-bottom:var(--space-5)">Pago</h2>
       <div class="pay-options">
         <label class="pay-opt is-active">
-          <input type="radio" name="pay" value="mp" checked>
-          <span class="pay-opt__logo" style="color:#00B1EA">MP</span>
-          <span class="pay-opt__body"><b>Mercado Pago</b><span>Tarjeta, débito o dinero en cuenta</span></span>
+          <input type="radio" name="pay" value="transfer" checked>
+          <span class="pay-opt__logo" style="color:#009EE3">$</span>
+          <span class="pay-opt__body"><b>Transferencia</b><span>Te pasamos el alias y coordinás por WhatsApp</span></span>
         </label>
       </div>
-      <p style="margin-top:var(--space-5);color:var(--color-text-muted);font-size:var(--fs-sm)">Al continuar te llevamos a Mercado Pago para completar el pago de forma segura. No guardamos los datos de tu tarjeta.</p>
-      <button type="button" class="btn btn--outline btn--block" id="ck-transfer" style="margin-top:var(--space-4)">Pagar con transferencia</button>
-      <a class="btn btn--whatsapp btn--block" style="margin-top:var(--space-3)" href="https://wa.me/${WA}?text=${encodeURIComponent(buildWaText())}" target="_blank" rel="noopener">O coordiná por WhatsApp</a>`;
+      <p style="margin-top:var(--space-5);color:var(--color-text-muted);font-size:var(--fs-sm)">Antes de transferir, escribinos por WhatsApp para confirmar stock y coordinar la entrega. Después te mostramos el alias para abonar.</p>
+      <a class="btn btn--whatsapp btn--block" style="margin-top:var(--space-4)" href="https://wa.me/${WA}?text=${encodeURIComponent(buildWaText())}" target="_blank" rel="noopener">Coordinar por WhatsApp</a>`;
   }
 
   function summaryHTML() {
@@ -160,8 +158,8 @@ export function initCheckout() {
           <div class="totals__row"><span>Envío</span><span>${shipTxt}</span></div>
         </div>
         <div class="totals__grand"><span>Total</span><b>${fmt(sub)}</b></div>
-        <div class="totals__cuotas">Pagás con Mercado Pago</div>
-        <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Pago protegido con Mercado Pago</p>
+        <div class="totals__cuotas">Pagás por transferencia</div>
+        <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Coordinás y abonás por transferencia</p>
       </aside>`;
   }
 
@@ -205,9 +203,7 @@ export function initCheckout() {
     });
 
     const pay = root.querySelector("#ck-pay");
-    if (pay) pay.onclick = onPay;
-    const transfer = root.querySelector("#ck-transfer");
-    if (transfer) transfer.onclick = openTransferModal;
+    if (pay) pay.onclick = openTransferModal;
   }
 
   function openTransferModal() {
@@ -247,32 +243,4 @@ export function initCheckout() {
     };
   }
 
-  async function onPay() {
-    const err = validStep();
-    if (err) return showErr(err);
-    const btn = root.querySelector("#ck-pay");
-    btn.disabled = true; btn.textContent = "Redirigiendo a Mercado Pago…";
-    try {
-      const { data: sess } = await supabase.auth.getUser();
-      const res = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart.getItems().map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
-          customer: { name: state.name, email: state.email, phone: state.phone, userId: sess?.user?.id || null },
-          shipping: { method: state.method, address: state.method === "envio" ? state.address : null },
-        }),
-      });
-      const raw = await res.text();
-      let data = {};
-      try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
-      if (!res.ok) throw new Error(data.error || `El pago no está disponible ahora (error ${res.status})`);
-      if (!data.init_point) throw new Error(data.error || "No se pudo iniciar el pago");
-      // No vaciamos el carrito acá: se limpia en gracias.html si el pago se aprueba.
-      window.location.href = data.init_point;
-    } catch (e) {
-      showErr(e.message + ". Probá de nuevo o escribinos por WhatsApp.");
-      btn.disabled = false; btn.textContent = "Pagar con Mercado Pago";
-    }
-  }
 }
