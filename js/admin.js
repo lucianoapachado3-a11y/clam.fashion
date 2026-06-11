@@ -672,6 +672,9 @@ const CONTENT_MANIFEST = [
     { key: "lookbook.title", type: "text", label: "Título" },
     { key: "lookbook.text", type: "text", label: "Descripción" },
   ]},
+  { group: "Horario de atención", fields: [
+    { key: "local.horarios", type: "textarea", label: "Horarios (se ven en la home y en Contacto). Ej: Lun a Sáb de 9 a 18 hs" },
+  ]},
 ];
 
 const idFor = (key) => "ct-" + key.replace(/[^a-z0-9]+/gi, "-");
