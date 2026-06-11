@@ -295,6 +295,16 @@ svg{width:1.15em;height:1.15em;flex:none}
 .ig-cell__ic svg{width:30px;height:30px}
 .ig-cell:hover::after,.ig-cell:hover .ig-cell__ic{opacity:1}
 @media(max-width:980px){.ig-grid{grid-template-columns:repeat(3,1fr)}}
+/* Reels (subdivisión de videos dentro de Instagram) */
+.ig-reels{margin-top:var(--space-6)}
+.ig-reels[hidden]{display:none}
+.ig-reels__title{font-family:var(--font-display);font-weight:var(--fw-bold);font-size:1.2rem;margin-bottom:var(--space-4)}
+.ig-reels__track{display:flex;gap:var(--space-3);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:var(--space-2)}
+.ig-reels__track::-webkit-scrollbar{display:none}
+.ig-reel{position:relative;flex:0 0 auto;width:clamp(150px,22vw,210px);aspect-ratio:9/16;border-radius:var(--radius-lg);overflow:hidden;scroll-snap-align:start;box-shadow:var(--shadow-md);display:block;background:#1a1430}
+.ig-reel video{width:100%;height:100%;object-fit:cover}
+.ig-reel__play{position:absolute;top:8px;right:8px;color:#fff;font-size:.7rem;background:rgba(0,0,0,.45);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;pointer-events:none}
+@media(max-width:560px){.ig-reel{width:42vw}}
 
 /* ===== CÓMO ENCONTRARNOS ===== */
 .find-wrap{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-7);align-items:stretch}

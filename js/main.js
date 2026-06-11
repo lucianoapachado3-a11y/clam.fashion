@@ -3,7 +3,7 @@
 // newsletter, y arranque de la lógica de catálogo según la página.
 // ============================================================
 
-import { initFeatured, initCatalog, initProductPage, getCategories, getInstagram, getLookbook, getCatalogPhotos, esc } from "./products.js?v=20260617";
+import { initFeatured, initCatalog, initProductPage, getCategories, getInstagram, getReels, getLookbook, getCatalogPhotos, esc } from "./products.js?v=20260617";
 import { cart, initCartPage, initMiniCart } from "./cart.js?v=20260616";
 import { initWishlist } from "./wishlist.js?v=20260611";
 import { initCheckout } from "./checkout.js?v=20260616";
@@ -68,6 +68,32 @@ async function initLookbook() {
       : `<div class="look" role="listitem">${inner}</div>`;
   }).join("");
   if (section) section.hidden = false;
+}
+
+// Reels de Instagram — videos curados desde el admin. Autoplay (muteado)
+// al entrar en viewport, pausa al salir. Oculto si no hay videos.
+async function initIgReels() {
+  const track = document.querySelector("#ig-reels-track");
+  if (!track) return;
+  const reels = await getReels(8);
+  const box = document.querySelector("#ig-reels");
+  if (!reels.length) { if (box) box.hidden = true; return; }
+  track.innerHTML = reels.map((r) => {
+    const v = `<video src="${esc(r.url)}" muted loop playsinline preload="metadata"></video>`;
+    return r.link
+      ? `<a class="ig-reel" role="listitem" href="${esc(r.link)}" target="_blank" rel="noopener">${v}<span class="ig-reel__play" aria-hidden="true">▶</span></a>`
+      : `<div class="ig-reel" role="listitem">${v}</div>`;
+  }).join("");
+  if (box) box.hidden = false;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) en.target.play().catch(() => {});
+        else en.target.pause();
+      });
+    }, { threshold: 0.5 });
+    track.querySelectorAll("video").forEach((v) => io.observe(v));
+  }
 }
 
 // Muro de Instagram — galería curada desde el admin (Supabase).
@@ -202,6 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initWishlist, "wishlist");
   safe(initQuickAdd, "quickAdd");
   safe(initIgGrid, "igGrid");
+  safe(initIgReels, "igReels");
   safe(initLookbook, "lookbook");
   initHeroCarousels().catch((e) => console.warn("[init heroCarousels]", e));
   safe(initNewsletter, "newsletter");

@@ -573,6 +573,91 @@ export async function initAdminInstagram() {
   function qs(s) { return root.querySelector(s); }
 }
 
+// ---------- Reels / videos de Instagram ----------
+export async function initAdminReels() {
+  const root = document.querySelector("#admin-reels");
+  if (!root) return;
+  if (!(await guard())) return;
+  await list();
+
+  async function list() {
+    root.innerHTML = `<p class="empty-state">Cargando…</p>`;
+    const { data: reels, error } = await supabase.from("ig_reels").select("*").order("sort_order");
+    if (error) { root.innerHTML = `<p class="empty-state">No se pudo cargar: ${esc(error.message)}</p>`; return; }
+    root.innerHTML = `
+      <div class="admin-toolbar">
+        <h2>Reels / videos</h2>
+        <label class="btn btn--primary" style="cursor:pointer">+ Subir videos<input type="file" id="rl-file" accept="video/*" multiple hidden></label>
+      </div>
+      <p style="color:var(--color-text-muted);margin-bottom:var(--space-5)">Videos cortos que aparecen como “Reels” en la sección Instagram de la home. Ideal vertical (9:16), máx 50 MB cada uno. Si querés, pegá el link al reel de Instagram.</p>
+      <div class="admin-images">
+        ${(reels || []).map(card).join("") || `<p class="empty-state">Todavía no subiste videos.</p>`}
+      </div>`;
+    const file = qs("#rl-file");
+    if (file) file.onchange = (e) => upload(e.target.files);
+    root.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => del(b.dataset.del, b.dataset.path));
+    root.querySelectorAll("[data-link]").forEach((inp) => inp.onchange = () => saveLink(inp.dataset.link, inp.value));
+    root.querySelectorAll("[data-up]").forEach((b) => b.onclick = () => move(b.dataset.up, -1));
+    root.querySelectorAll("[data-down]").forEach((b) => b.onclick = () => move(b.dataset.down, 1));
+  }
+
+  function card(p) {
+    return `<div class="admin-img" style="width:170px">
+      <video src="${esc(p.url)}" muted playsinline preload="metadata" controls style="width:120px;height:170px;object-fit:cover;border-radius:var(--radius-md);background:#000;border:1px solid var(--gris-line)"></video>
+      <input class="input input--sm" data-link="${esc(p.id)}" value="${esc(p.link || "")}" placeholder="Link al reel (opcional)" style="margin-top:var(--space-2)">
+      <div style="display:flex;gap:4px;margin-top:var(--space-2)">
+        <button class="btn btn--sm btn--outline" data-up="${esc(p.id)}" aria-label="Subir">↑</button>
+        <button class="btn btn--sm btn--outline" data-down="${esc(p.id)}" aria-label="Bajar">↓</button>
+        <button class="btn btn--sm btn--ghost" data-del="${esc(p.id)}" data-path="${esc(storagePathFromUrl(p.url) || "")}" style="color:var(--color-danger);margin-left:auto">Quitar</button>
+      </div>
+    </div>`;
+  }
+
+  async function upload(files) {
+    const { count } = await supabase.from("ig_reels").select("*", { count: "exact", head: true });
+    let order = count || 0;
+    const MAX = 50 * 1024 * 1024;
+    for (const f of files) {
+      if (!f.type.startsWith("video/")) { alert(`"${f.name}" no es un video.`); continue; }
+      if (f.size > MAX) { alert(`"${f.name}" pesa más de 50 MB. Comprimilo antes de subir.`); continue; }
+      const path = `reels/${Date.now()}-${slugify(f.name)}.mp4`;
+      const up = await supabase.storage.from(BUCKET).upload(path, f, { contentType: f.type || "video/mp4" });
+      if (up.error) { alert("Error al subir: " + up.error.message); continue; }
+      const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+      const r = await supabase.from("ig_reels").insert({ url: data.publicUrl, sort_order: order++ });
+      if (r.error) { alert("Error al guardar: " + r.error.message); }
+    }
+    list();
+  }
+
+  async function del(id, path) {
+    if (!confirm("¿Quitar este video?")) return;
+    const { error } = await supabase.from("ig_reels").delete().eq("id", id);
+    if (error) return alert("No se pudo quitar: " + error.message);
+    if (path) await supabase.storage.from(BUCKET).remove([path]);
+    list();
+  }
+
+  async function saveLink(id, link) {
+    const { error } = await supabase.from("ig_reels").update({ link: link.trim() || null }).eq("id", id);
+    if (error) alert("No se pudo guardar el link: " + error.message);
+  }
+
+  async function move(id, dir) {
+    const { data: reels } = await supabase.from("ig_reels").select("id, sort_order").order("sort_order");
+    if (!reels) return;
+    const i = reels.findIndex((p) => p.id === id);
+    const j = i + dir;
+    if (j < 0 || j >= reels.length) return;
+    const a = reels[i], b = reels[j];
+    await supabase.from("ig_reels").update({ sort_order: b.sort_order }).eq("id", a.id);
+    await supabase.from("ig_reels").update({ sort_order: a.sort_order }).eq("id", b.id);
+    list();
+  }
+
+  function qs(s) { return root.querySelector(s); }
+}
+
 // ---------- Lookbook (banda editorial de la home) ----------
 export async function initAdminLookbook() {
   const root = document.querySelector("#admin-lookbook");
@@ -884,6 +969,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAdminProducts();
   initAdminOrders();
   initAdminInstagram();
+  initAdminReels();
   initAdminLookbook();
   initAdminContent();
   const y = document.querySelector("[data-year]");

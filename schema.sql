@@ -245,6 +245,27 @@ create policy "ig_admin_write" on public.ig_posts
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- ----------------------------------------------------------------
+-- 6.bis-2 Reels / videos de Instagram (curados desde el admin)
+--   Videos cortos que se muestran en la sección Instagram de la home.
+--   Viven en el bucket product-images (carpeta reels/).
+-- ----------------------------------------------------------------
+create table if not exists public.ig_reels (
+  id          uuid primary key default gen_random_uuid(),
+  url         text not null,          -- video (URL pública de Storage)
+  link        text,                   -- permalink al reel (opcional)
+  sort_order  int not null default 0,
+  is_active   boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create index if not exists idx_ig_reels_sort on public.ig_reels(sort_order);
+
+alter table public.ig_reels enable row level security;
+create policy "ig_reels_public_read" on public.ig_reels
+  for select using (is_active or public.is_admin());
+create policy "ig_reels_admin_write" on public.ig_reels
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- ----------------------------------------------------------------
 -- 6.ter Lookbook editorial (banda de campaña en la home)
 --   Fotos grandes tipo editorial que el admin sube/ordena/borra.
 --   Viven en el bucket product-images (carpeta lookbook/).

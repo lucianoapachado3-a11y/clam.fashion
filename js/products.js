@@ -42,6 +42,14 @@ export async function getInstagram(limit = 12) {
   return data || [];
 }
 
+// Reels / videos de Instagram curados desde el admin (tabla ig_reels).
+export async function getReels(limit = 8) {
+  const { data, error } = await supabase
+    .from("ig_reels").select("url, link").eq("is_active", true).order("sort_order").limit(limit);
+  if (error) { console.warn("[reels]", error.message); return []; }
+  return data || [];
+}
+
 // Lookbook editorial curado desde el admin (tabla lookbook).
 export async function getLookbook(limit = 12) {
   const { data, error } = await supabase
