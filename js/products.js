@@ -565,8 +565,35 @@ export async function initProductPage() {
     });
   });
 
+  // Barra fija de compra (mobile): reusa el botón real disparando su click
+  initStickyBuyBar(p, addBtn);
+
   document.dispatchEvent(new CustomEvent("pdp:rendered"));
   renderRelated(p);
+}
+
+// Barra inferior fija con precio + Agregar, visible en mobile cuando el
+// botón principal sale de pantalla. Reusa la lógica de #pdp-add.
+function initStickyBuyBar(p, addBtn) {
+  if (!addBtn) return;
+  document.querySelector(".pdp-sticky")?.remove();
+  const bar = document.createElement("div");
+  bar.className = "pdp-sticky";
+  bar.innerHTML = `
+    <div class="pdp-sticky__info">
+      <span class="pdp-sticky__name">${esc(p.name)}</span>
+      <span class="pdp-sticky__price">${fmtPrice(p.price)}</span>
+    </div>
+    <button class="btn btn--gradient" ${p.totalStock === 0 ? "disabled" : ""}>${p.totalStock === 0 ? "Sin stock" : "Agregar"}</button>`;
+  document.body.appendChild(bar);
+  const btn = bar.querySelector("button");
+  if (btn && p.totalStock > 0) btn.addEventListener("click", () => addBtn.click());
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => {
+      bar.classList.toggle("is-visible", !e.isIntersecting);
+    }, { threshold: 0 });
+    io.observe(addBtn);
+  }
 }
 
 // Selectores single-select de la ficha (talle = pills, color = swatches)

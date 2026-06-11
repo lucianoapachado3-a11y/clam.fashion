@@ -329,6 +329,16 @@ svg{width:1.15em;height:1.15em;flex:none}
 .look{cursor:zoom-in}
 .ig-reel{cursor:zoom-in}
 
+/* Barra fija de compra en la ficha (mobile) */
+.pdp-sticky{position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:color-mix(in srgb,var(--fondo) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--gris-line);box-shadow:0 -6px 24px -12px rgba(26,20,48,.25);transform:translateY(110%);transition:transform .3s var(--ease-out)}
+.pdp-sticky.is-visible{transform:translateY(0)}
+.pdp-sticky__info{display:flex;flex-direction:column;min-width:0;flex:1}
+.pdp-sticky__name{font-size:var(--fs-sm);color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdp-sticky__price{font-family:var(--font-display);font-weight:var(--fw-bold);color:var(--color-primary)}
+.pdp-sticky .btn{flex:none;padding:.7em 1.4em}
+@media(max-width:860px){.pdp-sticky{display:flex}}
+@media (prefers-reduced-motion: reduce){.pdp-sticky{transition:none}}
+
 /* Transiciones de página (navegación entre páginas) */
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vtOut .28s var(--ease-out) both}
