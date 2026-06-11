@@ -219,9 +219,98 @@ async function initCategoryNav() {
     </a>`).join("");
 }
 
+const prefersReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Nav: sombra/solidez al hacer scroll
+function initNavScroll() {
+  const nav = document.querySelector(".nav");
+  if (!nav) return;
+  const on = () => nav.classList.toggle("is-scrolled", window.scrollY > 40);
+  on();
+  window.addEventListener("scroll", on, { passive: true });
+}
+
+// Barra de progreso de lectura (se inyecta sola en cualquier página)
+function initScrollProgress() {
+  if (prefersReduced()) return;
+  const wrap = document.createElement("div");
+  wrap.className = "scroll-progress";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.innerHTML = `<div class="scroll-progress__bar"></div>`;
+  document.body.appendChild(wrap);
+  const bar = wrap.firstElementChild;
+  let raf = null;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    raf = null;
+  };
+  window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+}
+
+// Tilt 3D sutil en las cards de categoría (solo desktop con mouse)
+function initTilt() {
+  if (prefersReduced() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.querySelectorAll(".cat-card").forEach((card) => {
+    card.classList.add("has-tilt");
+    const MAX = 6;
+    let raf = null, tx = 0, ty = 0;
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      tx = -((e.clientY - r.top) / r.height - 0.5) * MAX;
+      ty = ((e.clientX - r.left) / r.width - 0.5) * MAX;
+      if (!raf) raf = requestAnimationFrame(() => {
+        card.style.setProperty("--tilt-x", tx.toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", ty.toFixed(2) + "deg");
+        raf = null;
+      });
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.setProperty("--tilt-x", "0deg");
+      card.style.setProperty("--tilt-y", "0deg");
+    });
+  });
+}
+
+// Lightbox para fotos de clientes y reels que no tengan link propio
+function initLightbox() {
+  let box = null;
+  function ensureBox() {
+    if (box) return box;
+    box = document.createElement("div");
+    box.className = "lightbox";
+    box.innerHTML = `<button class="lightbox__close" aria-label="Cerrar">×</button><div class="lightbox__media"></div>`;
+    document.body.appendChild(box);
+    const close = () => {
+      box.classList.remove("is-open");
+      setTimeout(() => { box.querySelector(".lightbox__media").innerHTML = ""; }, 300);
+    };
+    box.querySelector(".lightbox__close").onclick = close;
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && box.classList.contains("is-open")) close(); });
+    return box;
+  }
+  document.addEventListener("click", (e) => {
+    const node = e.target.closest(".look, .ig-reel");
+    if (!node || node.tagName === "A") return; // los que tienen link navegan normal
+    const img = node.querySelector("img"), vid = node.querySelector("video");
+    if (!img && !vid) return;
+    e.preventDefault();
+    const b = ensureBox();
+    b.querySelector(".lightbox__media").innerHTML = vid
+      ? `<video src="${esc(vid.currentSrc || vid.src)}" controls autoplay loop playsinline></video>`
+      : `<img src="${esc(img.currentSrc || img.src)}" alt="">`;
+    requestAnimationFrame(() => b.classList.add("is-open"));
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.body.classList.remove("no-js");
   safe(initNav, "nav");
+  safe(initNavScroll, "navScroll");
+  safe(initScrollProgress, "scrollProgress");
+  safe(initLightbox, "lightbox");
   safe(initMegaMenu, "megaMenu");
   safe(initAnnounce, "announce");
   safe(initMiniCart, "miniCart");
@@ -234,7 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initNewsletter, "newsletter");
   safe(initYear, "year");
   safe(initCategoryNav, "categoryNav");
-  initCategoryGrid().catch((e) => console.warn("[init categoryGrid]", e));
+  initCategoryGrid().then(() => safe(initTilt, "tilt")).catch((e) => console.warn("[init categoryGrid]", e));
   initMegaCategories().catch((e) => console.warn("[init megaCategories]", e));
   safe(initFeatured, "featured");
   safe(initCatalog, "catalog");

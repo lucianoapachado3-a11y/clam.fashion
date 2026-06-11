@@ -497,11 +497,11 @@ export async function initProductPage() {
   root.innerHTML = `
     <div class="pdp__gallery">
       <div class="pdp__main" id="pdp-main-wrap">
-        <img id="pdp-main" src="${esc(p.images[0].url)}" alt="${esc(p.images[0].alt || p.name)}">
+        <img id="pdp-main" src="${esc(p.images[0].url)}" alt="${esc(p.images[0].alt || p.name)}" fetchpriority="high" decoding="async">
         <span class="pdp__zoom-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg> Ampliar</span>
       </div>
       ${p.images.length > 1 ? `<div class="pdp__thumbs">
-        ${p.images.map((im, i) => `<img class="pdp__thumb ${i === 0 ? "is-active" : ""}" src="${esc(im.url)}" alt="${esc(im.alt || p.name)}" data-i="${i}">`).join("")}
+        ${p.images.map((im, i) => `<img class="pdp__thumb ${i === 0 ? "is-active" : ""}" src="${esc(im.url)}" alt="${esc(im.alt || p.name)}" data-i="${i}" loading="lazy" decoding="async">`).join("")}
       </div>` : ""}
     </div>
     <div class="pdp__info">

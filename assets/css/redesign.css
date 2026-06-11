@@ -306,6 +306,46 @@ svg{width:1.15em;height:1.15em;flex:none}
 .ig-reel__play{position:absolute;top:8px;right:8px;color:#fff;font-size:.7rem;background:rgba(0,0,0,.45);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;pointer-events:none}
 @media(max-width:560px){.ig-reel{width:42vw}}
 
+/* ============================================================
+   Mejoras premium (motion + UX). Todo respeta prefers-reduced-motion.
+   ============================================================ */
+
+/* Barra de progreso de scroll */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;pointer-events:none;background:transparent}
+.scroll-progress__bar{height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:var(--clam-gradient);will-change:transform}
+
+/* Tilt 3D sutil en cards de categoría */
+.cat-card.has-tilt{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(0);transition:transform .4s var(--ease-out)}
+.cat-card.has-tilt:hover{transition-duration:.12s}
+
+/* Lightbox (fotos de clientes / reels) */
+.lightbox{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(10,6,20,.86);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out);padding:var(--space-5)}
+.lightbox.is-open{opacity:1;pointer-events:auto}
+.lightbox__media{max-width:min(92vw,520px);max-height:86vh;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg);transform:scale(.94);transition:transform .35s var(--ease-out)}
+.lightbox.is-open .lightbox__media{transform:scale(1)}
+.lightbox__media img,.lightbox__media video{display:block;width:100%;height:100%;max-height:86vh;object-fit:contain;background:#000}
+.lightbox__close{position:absolute;top:var(--space-4);right:var(--space-4);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.lightbox__close:hover{background:rgba(255,255,255,.26)}
+.look{cursor:zoom-in}
+.ig-reel{cursor:zoom-in}
+
+/* Transiciones de página (navegación entre páginas) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .28s var(--ease-out) both}
+::view-transition-new(root){animation:vtIn .32s var(--ease-out) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+
+/* Red de seguridad: con menos movimiento, nada se oculta ni se mueve */
+@media (prefers-reduced-motion: reduce){
+  .hero::before,.hero::after{animation:none}
+  .scroll-progress{display:none}
+  .cat-card.has-tilt{transform:none}
+  .lightbox,.lightbox__media{transition:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .reveal,[data-hero]{opacity:1 !important}
+}
+
 /* ===== CÓMO ENCONTRARNOS ===== */
 .find-wrap{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-7);align-items:stretch}
 .find-map{position:relative;border-radius:var(--radius-2xl);overflow:hidden;box-shadow:var(--shadow-lg),var(--ring);min-height:420px;background:
