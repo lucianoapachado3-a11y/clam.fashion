@@ -5,6 +5,8 @@
 
 import { supabase } from "./supabase-client.js?v=20260607";
 
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 // Refleja la sesión en la navbar (link "Cuenta" / "Hola, nombre")
 // y, si el usuario es admin, muestra un botón "Panel admin".
 export async function initNavAuth() {
@@ -16,8 +18,8 @@ export async function initNavAuth() {
   const setLabel = (t) => { if (iconMode) { el.setAttribute("aria-label", t); el.title = t; } else { el.textContent = t; } };
   const { data } = await supabase.auth.getUser();
   if (data?.user) {
-    const name = (data.user.user_metadata?.full_name || data.user.email || "").split(" ")[0];
-    setLabel(`Hola, ${name}`);
+    const fullName = (data.user.user_metadata?.full_name || "").trim();
+    setLabel(fullName ? `Hola, ${fullName.split(" ")[0]}` : "Mi cuenta");
     el.href = "cuenta.html";
     el.classList.add("is-active");
     // ¿Es admin? Mostrar acceso al panel
@@ -52,14 +54,24 @@ export function initAccountPage() {
     renderForms();
   }
 
-  function renderLoggedIn(user) {
-    const name = user.user_metadata?.full_name || user.email;
+  async function renderLoggedIn(user) {
+    const fullName = (user.user_metadata?.full_name || "").trim();
+    const firstName = fullName ? fullName.split(" ")[0] : "";
+    const greeting = firstName ? `¡Hola, ${esc(firstName)}! 💜` : "¡Hola! 💜";
+    let isAdmin = false;
+    try {
+      const { data: prof } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+      isAdmin = prof?.role === "admin";
+    } catch {}
     root.innerHTML = `
       <div class="auth-card">
-        <h2>Hola, ${name} 💜</h2>
-        <p style="color:var(--color-text-muted);margin-block:var(--space-3)">${user.email}</p>
-        <a class="btn btn--outline btn--block" href="productos.html">Seguir comprando</a>
-        <button class="btn btn--ghost btn--block" id="logout" style="margin-top:var(--space-2)">Cerrar sesión</button>
+        <h2>${greeting}</h2>
+        <p style="color:var(--color-text-muted);margin-block:var(--space-3)">${esc(user.email || "")}</p>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)">
+          ${isAdmin ? `<a class="btn btn--outline btn--block" href="admin/dashboard.html">Panel de administración</a>` : ""}
+          <a class="btn btn--gradient btn--block" href="productos.html">Ir a la tienda</a>
+          <button class="btn btn--ghost btn--block" id="logout">Cerrar sesión</button>
+        </div>
       </div>`;
     root.querySelector("#logout").onclick = async () => { await supabase.auth.signOut(); renderState(); initNavAuth(); };
   }
