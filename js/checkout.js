@@ -24,8 +24,7 @@ function buildWaText(customer = {}) {
     return `${n + 1}. ${it.name}${opts ? ` (${opts})` : ""} — x${it.quantity}  [${itemCode(it)}]`;
   });
   const saludo = customer.name ? `Hola Clam! Soy ${customer.name} 🛍️` : "Hola Clam! Quiero coordinar mi pedido 🛍️";
-  const tel = customer.phone ? `\n\nMi WhatsApp: ${customer.phone}` : "";
-  return `${saludo}\n\n${lines.join("\n")}${tel}\n\n¿Me confirmás stock y coordinamos la entrega? 🙌`;
+  return `${saludo}\n\n${lines.join("\n")}\n\n¿Me confirmás stock y coordinamos la entrega? 🙌`;
 }
 
 export function initCheckout() {
@@ -42,7 +41,7 @@ export function initCheckout() {
     return;
   }
 
-  const state = { step: 1, name: "", phone: "", method: "retiro", address: "" };
+  const state = { step: 1, name: "", method: "retiro", address: "" };
 
   // Prefill del nombre si hay sesión
   supabase.auth.getUser().then(({ data }) => {
@@ -59,13 +58,13 @@ export function initCheckout() {
       <div class="checkout">
         <div class="checkout__main">
           ${stepsHTML()}
-          ${state.step === 1 ? stepDatos() : state.step === 2 ? stepEnvio() : stepPago()}
+          ${state.step === 1 ? stepDatos() : stepPago()}
           <p class="help-error" id="ck-error" style="display:none;margin-top:var(--space-4)"></p>
           <div class="checkout__nav">
             ${state.step > 1
               ? `<button type="button" class="btn btn--ghost" id="ck-back">← Atrás</button>`
               : `<a class="btn btn--ghost" href="carrito.html">← Volver al carrito</a>`}
-            ${state.step < 3
+            ${state.step < 2
               ? `<button type="button" class="btn btn--gradient" id="ck-next">Continuar →</button>`
               : `<button type="button" class="btn btn--gradient btn--lg" id="ck-pay">Ver datos para transferir</button>`}
           </div>
@@ -76,7 +75,7 @@ export function initCheckout() {
   }
 
   function stepsHTML() {
-    const steps = ["Tus datos", "Envío", "Pago"];
+    const steps = ["Datos y envío", "Pago"];
     return `<div class="steps">${steps.map((lbl, i) => {
       const n = i + 1;
       const cls = n === state.step ? "is-active" : n < state.step ? "is-done" : "";
@@ -84,21 +83,11 @@ export function initCheckout() {
         ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>`
         : n;
       return `<div class="step ${cls}"><span class="step__num">${inner}</span><span class="step__lbl">${lbl}</span></div>` +
-        (n < 3 ? `<span class="step__bar ${n < state.step ? "is-done" : ""}"></span>` : "");
+        (n < steps.length ? `<span class="step__bar ${n < state.step ? "is-done" : ""}"></span>` : "");
     }).join("")}</div>`;
   }
 
   function stepDatos() {
-    return `
-      <h2 style="margin-bottom:var(--space-5)">Tus datos</h2>
-      <p style="color:var(--color-text-muted);margin-bottom:var(--space-5);font-size:var(--fs-sm)">Solo tu nombre y un WhatsApp para coordinar la entrega. El pago lo arreglamos por chat.</p>
-      <div class="field-grid">
-        <div class="field field--full"><label for="ck-name">Nombre y apellido</label><input id="ck-name" value="${esc(state.name)}" placeholder="Ej: Sofía Rodríguez" required></div>
-        <div class="field field--full"><label for="ck-phone">Teléfono / WhatsApp</label><input id="ck-phone" type="tel" value="${esc(state.phone)}" placeholder="11 2234 0964"></div>
-      </div>`;
-  }
-
-  function stepEnvio() {
     const opt = (val, ic, title, desc, price, free) => `
       <label class="ship-opt ${state.method === val ? "is-active" : ""}">
         <input type="radio" name="ship" value="${val}" ${state.method === val ? "checked" : ""}>
@@ -107,7 +96,12 @@ export function initCheckout() {
         <span class="ship-opt__price ${free ? "free" : ""}">${price}</span>
       </label>`;
     return `
-      <h2 style="margin-bottom:var(--space-5)">¿Cómo lo recibís?</h2>
+      <h2 style="margin-bottom:var(--space-3)">Tus datos y envío</h2>
+      <p style="color:var(--color-text-muted);margin-bottom:var(--space-5);font-size:var(--fs-sm)">Dejanos tu nombre y elegí cómo recibirlo. El pago lo coordinamos por WhatsApp.</p>
+      <div class="field-grid">
+        <div class="field field--full"><label for="ck-name">Nombre y apellido</label><input id="ck-name" value="${esc(state.name)}" placeholder="Ej: Sofía Rodríguez" required></div>
+      </div>
+      <h3 style="margin:var(--space-6) 0 var(--space-4)">¿Cómo lo recibís?</h3>
       <div class="ship-options">
         ${opt("retiro",
           `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M4 9h16"/><path d="M9 20v-6h6v6"/></svg>`,
@@ -167,8 +161,7 @@ export function initCheckout() {
   // Lee los inputs del paso actual al state (para no perder lo tipeado)
   function readStep() {
     if (state.step === 1) {
-      state.name = val("#ck-name"); state.phone = val("#ck-phone");
-    } else if (state.step === 2) {
+      state.name = val("#ck-name");
       const m = root.querySelector('input[name="ship"]:checked');
       if (m) state.method = m.value;
       state.address = val("#ck-address");
@@ -180,8 +173,8 @@ export function initCheckout() {
   function validStep() {
     if (state.step === 1) {
       if (!state.name) return "Poné tu nombre y apellido.";
+      if (state.method === "envio" && !state.address) return "Ingresá la dirección de envío.";
     }
-    if (state.step === 2 && state.method === "envio" && !state.address) return "Ingresá la dirección de envío.";
     return "";
   }
 
