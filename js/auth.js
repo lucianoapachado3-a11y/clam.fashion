@@ -69,7 +69,7 @@ export function initAccountPage() {
         <p style="color:var(--color-text-muted);margin-block:var(--space-3)">${esc(user.email || "")}</p>
         <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)">
           ${isAdmin ? `<a class="btn btn--outline btn--block" href="admin/dashboard.html">Panel de administración</a>` : ""}
-          <a class="btn btn--gradient btn--block" href="productos.html">Ir a la tienda</a>
+          <a class="btn btn--gradient btn--block" href="index.html">Ir al inicio</a>
           <button class="btn btn--ghost btn--block" id="logout">Cerrar sesión</button>
         </div>
       </div>`;
