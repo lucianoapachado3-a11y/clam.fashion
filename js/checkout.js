@@ -18,12 +18,14 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 const itemCode = (it) => productCode(it.productId || it.variantId);
 
 // Mensaje de WhatsApp con el detalle del pedido (sin montos)
-function buildWaText() {
+function buildWaText(customer = {}) {
   const lines = cart.getItems().map((it, n) => {
     const opts = [it.size, it.color].filter(Boolean).join(" / ");
     return `${n + 1}. ${it.name}${opts ? ` (${opts})` : ""} — x${it.quantity}  [${itemCode(it)}]`;
   });
-  return `Hola Clam! Quiero coordinar mi pedido 🛍️\n\n${lines.join("\n")}\n\n¿Me confirmás stock y coordinamos la entrega? 🙌`;
+  const saludo = customer.name ? `Hola Clam! Soy ${customer.name} 🛍️` : "Hola Clam! Quiero coordinar mi pedido 🛍️";
+  const tel = customer.phone ? `\n\nMi WhatsApp: ${customer.phone}` : "";
+  return `${saludo}\n\n${lines.join("\n")}${tel}\n\n¿Me confirmás stock y coordinamos la entrega? 🙌`;
 }
 
 export function initCheckout() {
@@ -40,12 +42,11 @@ export function initCheckout() {
     return;
   }
 
-  const state = { step: 1, name: "", email: "", phone: "", method: "retiro", address: "" };
+  const state = { step: 1, name: "", phone: "", method: "retiro", address: "" };
 
-  // Prefill si hay sesión
+  // Prefill del nombre si hay sesión
   supabase.auth.getUser().then(({ data }) => {
     if (!data?.user) return;
-    state.email = state.email || data.user.email || "";
     const m = data.user.user_metadata || {};
     if (!state.name && m.full_name) state.name = m.full_name;
     if (state.step === 1) render();
@@ -90,9 +91,9 @@ export function initCheckout() {
   function stepDatos() {
     return `
       <h2 style="margin-bottom:var(--space-5)">Tus datos</h2>
+      <p style="color:var(--color-text-muted);margin-bottom:var(--space-5);font-size:var(--fs-sm)">Solo tu nombre y un WhatsApp para coordinar la entrega. El pago lo arreglamos por chat.</p>
       <div class="field-grid">
         <div class="field field--full"><label for="ck-name">Nombre y apellido</label><input id="ck-name" value="${esc(state.name)}" placeholder="Ej: Sofía Rodríguez" required></div>
-        <div class="field field--full"><label for="ck-email">Email</label><input id="ck-email" type="email" value="${esc(state.email)}" placeholder="tucorreo@email.com" required></div>
         <div class="field field--full"><label for="ck-phone">Teléfono / WhatsApp</label><input id="ck-phone" type="tel" value="${esc(state.phone)}" placeholder="11 2234 0964"></div>
       </div>`;
   }
@@ -132,7 +133,7 @@ export function initCheckout() {
         </label>
       </div>
       <p style="margin-top:var(--space-5);color:var(--color-text-muted);font-size:var(--fs-sm)">Antes de transferir, escribinos por WhatsApp para confirmar stock y coordinar la entrega. Después te mostramos el alias para abonar.</p>
-      <a class="btn btn--whatsapp btn--block" style="margin-top:var(--space-4)" href="https://wa.me/${WA}?text=${encodeURIComponent(buildWaText())}" target="_blank" rel="noopener">Coordinar por WhatsApp</a>`;
+      <a class="btn btn--whatsapp btn--block" style="margin-top:var(--space-4)" href="https://wa.me/${WA}?text=${encodeURIComponent(buildWaText(state))}" target="_blank" rel="noopener">Coordinar por WhatsApp</a>`;
   }
 
   function summaryHTML() {
@@ -166,7 +167,7 @@ export function initCheckout() {
   // Lee los inputs del paso actual al state (para no perder lo tipeado)
   function readStep() {
     if (state.step === 1) {
-      state.name = val("#ck-name"); state.email = val("#ck-email"); state.phone = val("#ck-phone");
+      state.name = val("#ck-name"); state.phone = val("#ck-phone");
     } else if (state.step === 2) {
       const m = root.querySelector('input[name="ship"]:checked');
       if (m) state.method = m.value;
@@ -179,7 +180,6 @@ export function initCheckout() {
   function validStep() {
     if (state.step === 1) {
       if (!state.name) return "Poné tu nombre y apellido.";
-      if (!state.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(state.email)) return "Poné un email válido.";
     }
     if (state.step === 2 && state.method === "envio" && !state.address) return "Ingresá la dirección de envío.";
     return "";
@@ -208,7 +208,7 @@ export function initCheckout() {
 
   function openTransferModal() {
     const total = fmt(cart.getSubtotal());
-    const wa = `https://wa.me/${WA}?text=${encodeURIComponent(buildWaText())}`;
+    const wa = `https://wa.me/${WA}?text=${encodeURIComponent(buildWaText(state))}`;
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
     overlay.innerHTML = `
