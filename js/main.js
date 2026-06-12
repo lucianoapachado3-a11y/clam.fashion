@@ -3,7 +3,7 @@
 // newsletter, y arranque de la lógica de catálogo según la página.
 // ============================================================
 
-import { initFeatured, initCatalog, initProductPage, getCategories, getInstagram, getReels, getLookbook, getCatalogPhotos, esc } from "./products.js?v=20260617";
+import { initFeatured, initCatalog, initProductPage, getCategories, getProducts, getInstagram, getReels, getLookbook, getCatalogPhotos, esc } from "./products.js?v=20260617";
 import { cart, initCartPage, initMiniCart } from "./cart.js?v=20260616";
 import { initWishlist } from "./wishlist.js?v=20260611";
 import { initCheckout } from "./checkout.js?v=20260616";
@@ -188,6 +188,28 @@ async function initMegaCategories() {
     `<a href="productos.html?cat=${encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join("");
 }
 
+// Destacados del mega-menú — productos marcados como destacados (o, si no hay,
+// los más recientes), con miniatura, descripción corta y link a la ficha.
+async function initMegaFeatured() {
+  const box = document.querySelector("#mega-feats");
+  if (!box) return;
+  let products = await getProducts({ featured: true, limit: 4 });
+  if (!products.length) products = await getProducts({ limit: 4 });
+  if (!products.length) { box.innerHTML = `<a class="mega-feat__all" href="productos.html">Ver toda la tienda →</a>`; return; }
+  box.innerHTML = products.map((p) => {
+    const img = p.images?.[0]?.url || "";
+    const desc = (p.description || "").trim();
+    const short = desc.length > 64 ? desc.slice(0, 61) + "…" : desc;
+    return `<a class="mega-feat" href="producto.html?slug=${encodeURIComponent(p.slug)}">
+      <span class="mega-feat__media">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}</span>
+      <span class="mega-feat__info">
+        <span class="mega-feat__name">${esc(p.name)}</span>
+        <span class="mega-feat__desc">${esc(short || "Ver producto")}</span>
+      </span>
+    </a>`;
+  }).join("") + `<a class="mega-feat__all" href="productos.html">Ver toda la tienda →</a>`;
+}
+
 // Grilla de categorías de la home — dinámica desde Supabase (se refleja
 // lo que crees/borres en el admin). La 1ª card va destacada (grande).
 async function initCategoryGrid() {
@@ -325,6 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
   safe(initCategoryNav, "categoryNav");
   initCategoryGrid().then(() => safe(initTilt, "tilt")).catch((e) => console.warn("[init categoryGrid]", e));
   initMegaCategories().catch((e) => console.warn("[init megaCategories]", e));
+  initMegaFeatured().catch((e) => console.warn("[init megaFeatured]", e));
   safe(initFeatured, "featured");
   safe(initCatalog, "catalog");
   safe(initProductPage, "productPage");

@@ -79,16 +79,21 @@ svg{width:1.15em;height:1.15em;flex:none}
 .mega{position:absolute;left:50%;top:calc(100% + 14px);transform:translate(-50%,-12px);width:min(1180px,calc(100vw - 32px));z-index:190;background:#fff;border:var(--border-base);border-radius:var(--radius-lg);box-shadow:0 24px 60px rgba(26,20,48,.18);opacity:0;pointer-events:none;transition:opacity .25s var(--ease-out),transform .25s var(--ease-out)}
 .mega.is-open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .mega::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:#fff;border-top:var(--border-base);border-left:var(--border-base)}
-.mega__inner{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:var(--space-6);padding:var(--space-6)}
+.mega__inner{display:grid;grid-template-columns:1fr 2fr;gap:var(--space-6);padding:var(--space-6)}
 .mega__col h4{font-family:var(--font-body);font-size:var(--fs-xs);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--gris-ui);font-weight:var(--fw-bold);margin-bottom:var(--space-4)}
 .mega__list{display:flex;flex-direction:column;gap:.45em}
 .mega__list a{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:1.05rem;color:var(--tinta);display:inline-flex;align-items:center;gap:.4em;transition:color var(--dur-base),gap var(--dur-base)}
 .mega__list a:hover{color:var(--color-primary);gap:.7em}
-.mega__feature{position:relative;border-radius:var(--radius-lg);overflow:hidden;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--space-5);color:#fff;background:linear-gradient(160deg,#E0218A,#8B2FC9 70%,#2563EB)}
-.mega__feature::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.18),transparent 60%);pointer-events:none}
-.mega__feature h3{color:#fff;font-size:1.5rem;line-height:1.1;margin-bottom:var(--space-2);position:relative}
-.mega__feature p{color:rgba(255,255,255,.92);font-size:var(--fs-sm);max-width:34ch;position:relative;margin-bottom:var(--space-4)}
-.mega__feature .btn{align-self:flex-start;position:relative}
+/* Destacados del mega-menú: productos con miniatura + descripción + link */
+.mega__feats{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.mega-feat{display:flex;gap:var(--space-3);align-items:center;padding:var(--space-2);border-radius:var(--radius-md);transition:background var(--dur-base)}
+.mega-feat:hover{background:var(--violeta-50)}
+.mega-feat__media{flex:none;width:54px;height:68px;border-radius:var(--radius-sm);overflow:hidden;background:var(--superficie-2)}
+.mega-feat__media img{width:100%;height:100%;object-fit:cover}
+.mega-feat__info{display:flex;flex-direction:column;min-width:0;gap:2px}
+.mega-feat__name{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:1rem;color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mega-feat__desc{font-size:var(--fs-xs);color:var(--gris-ui);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mega-feat__all{grid-column:1/-1;margin-top:var(--space-2);font-weight:var(--fw-bold);color:var(--color-primary);font-size:var(--fs-sm);text-transform:uppercase;letter-spacing:var(--tracking-wide)}
 @media(max-width:980px){.mega{display:none}}
 
 /* ===== HERO ===== */
